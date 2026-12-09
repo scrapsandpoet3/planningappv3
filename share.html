@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Weekly progress · Resolute</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<main>
+  <div id="out" class="card"><p class="mini">Loading summary...</p></div>
+  <p class="mini center">Shared from Resolute. Nothing is stored on a server: this page reads the summary from its own link.</p>
+</main>
+<script type="module">
+import { decodeSummary } from './js/logic.js';
+const out = document.getElementById('out');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+try {
+  const s = decodeSummary(location.hash.slice(1)), pct = s.possible ? Math.round(s.done * 100 / s.possible) : 0;
+  out.innerHTML = `<div class="mini">Week of ${esc(s.weekOf)}</div><h1>${esc(s.misogi || 'No Misogi set')}</h1><p><strong>${esc(s.status)}</strong></p>
+    <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+    <p>Habits ${s.done} of ${s.possible} (${pct}%)</p><p class="mini">Most consistent habit: ${esc(s.top)}</p>`;
+} catch { out.innerHTML = '<p>This link is missing its summary. Ask your friend to share it again.</p>'; }
+</script>
+</body>
+</html>
